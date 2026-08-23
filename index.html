@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Asesoría personalizada | Formulario</title>
+<style>
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:Arial,Helvetica,sans-serif;
+    background:#0b0b0b;
+    color:#f4f4f4;
+    line-height:1.5;
+  }
+  .wrap{max-width:760px;margin:auto;padding:28px 16px 60px}
+  .hero{
+    background:linear-gradient(145deg,#171717,#0e0e0e);
+    border:1px solid #292929;
+    border-radius:24px;
+    padding:28px 22px;
+    margin-bottom:18px;
+  }
+  .tag{
+    display:inline-block;
+    background:#d7ff38;
+    color:#080808;
+    font-weight:800;
+    padding:6px 10px;
+    border-radius:999px;
+    font-size:12px;
+    letter-spacing:.5px;
+  }
+  h1{font-size:34px;line-height:1.05;margin:16px 0 10px}
+  .hero p{color:#bdbdbd;margin:0}
+  
+  /* Pages */
+  #page-result { display: none; }
+  
+  form{
+    background:#121212;
+    border:1px solid #272727;
+    border-radius:24px;
+    padding:22px;
+  }
+  .question{
+    padding:18px 0;
+    border-bottom:1px solid #252525;
+  }
+  .question:last-child{border-bottom:0}
+  label.title,.question legend{
+    display:block;
+    font-size:16px;
+    font-weight:750;
+    margin-bottom:10px;
+  }
+  .hint{font-size:13px;color:#8f8f8f;margin:-5px 0 10px}
+  
+  input[type=text],input[type=number],textarea,select{
+    width:100%;
+    background:#0b0b0b;
+    color:#fff;
+    border:1px solid #363636;
+    border-radius:12px;
+    padding:13px 14px;
+    font-size:15px;
+    outline:none;
+    transition: border-color 0.2s;
+  }
+  input:focus,textarea:focus,select:focus{border-color:#d7ff38}
+  textarea{min-height:90px;resize:vertical}
+  
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .options{display:grid;gap:8px}
+  .option{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    background:#0b0b0b;
+    border:1px solid #292929;
+    border-radius:11px;
+    padding:11px 12px;
+    cursor:pointer;
+  }
+  .option:hover{border-color:#444}
+  input[type=radio],input[type=checkbox]{accent-color:#d7ff38}
+  
+  .scale{
+    display:grid;
+    grid-template-columns:repeat(10,1fr);
+    gap:6px;
+  }
+  .scale label{
+    text-align:center;
+    background:#0b0b0b;
+    border:1px solid #292929;
+    border-radius:9px;
+    padding:9px 0;
+    cursor:pointer;
+    font-size:13px;
+  }
+  .scale input{display:none}
+  .scale label:has(input:checked){
+    background:#d7ff38;color:#080808;border-color:#d7ff38;font-weight:800
+  }
+  
+  button.primary-btn{
+    width:100%;
+    border:0;
+    border-radius:14px;
+    padding:16px;
+    margin-top:20px;
+    background:#d7ff38;
+    color:#080808;
+    font-size:16px;
+    font-weight:900;
+    cursor:pointer;
+    transition: all 0.2s ease;
+  }
+  button.primary-btn:hover{filter:brightness(.94)}
+  
+  /* Validation Styles */
+  input.invalid, textarea.invalid, select.invalid { border: 2px solid #ff4d4d !important; }
+  input.valid, textarea.valid, select.valid { border: 2px solid #55ff00 !important; }
+  
+  .msg-container { margin-top: 6px; font-size: 13px; display: none; }
+  .msg-container.show-error { display: block; }
+  .msg-container.show-success { display: block; }
+  .msg-container .error-msg { display: none; color: #ff4d4d; font-weight: bold; }
+  .msg-container .success-msg { display: none; color: #55ff00; font-weight: bold; }
+  .msg-container.show-error .error-msg { display: inline; }
+  .msg-container.show-success .success-msg { display: inline; }
+  .group-error { color: #ff4d4d; font-size: 13px; font-weight: bold; display: none; margin-top: 8px; }
+
+  /* Result Page Styles */
+  .result-card {
+    background: #121212;
+    border: 1px solid #272727;
+    border-radius: 24px;
+    padding: 30px 22px;
+    text-align: center;
+  }
+  .result-card h2 { color: #d7ff38; font-size: 28px; margin-top: 0; }
+  
+  .action-btns{
+    display:grid; 
+    grid-template-columns:1fr 1fr 1fr;
+    gap:10px;
+    margin-top:20px;
+  }
+  .action-btns button{
+    padding:14px 10px;
+    font-size:14px;
+    background:#1a1a1a;
+    color:#fff;
+    border:1px solid #333;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: 0.2s;
+  }
+  .action-btns button:hover{
+    background:#222;
+    border-color:#d7ff38;
+    color:#d7ff38;
+  }
+
+  #answers-preview {
+    margin-top: 20px;
+    background: #0b0b0b;
+    border: 1px solid #292929;
+    border-radius: 14px;
+    padding: 16px;
+    font-family: monospace;
+    white-space: pre-wrap;
+    font-size: 13px;
+    color: #d1d1d1;
+    max-height: 350px;
+    overflow-y: auto;
+    text-align: left;
+  }
+  
+  .back-btn {
+    background: transparent;
+    border: none;
+    color: #888;
+    text-decoration: underline;
+    cursor: pointer;
+    margin-top: 20px;
+    font-size: 14px;
+  }
+  .back-btn:hover { color: #fff; }
+
+  @media(max-width:600px){
+    h1{font-size:29px}
+    .row{grid-template-columns:1fr}
+    form{padding:16px}
+    .hero{padding:23px 18px}
+    .action-btns{grid-template-columns:1fr; gap: 8px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- FORM PAGE -->
+  <div id="page-form">
+    <section class="hero">
+      <span class="tag">ASESORÍA PERSONALIZADA</span>
+      <h1>Vamos a conocer tu caso 💪</h1>
+      <p>No quiero mandarte una rutina genérica. Contame un poco sobre vos, tu entrenamiento y lo que tenés disponible.</p>
+    </section>
+
+    <form id="form" novalidate>
+
+      <div class="question" id="q1">
+        <label class="title">1. ¿Qué edad tenés?</label>
+        <div class="input-wrapper">
+          <input type="number" name="edad" min="10" max="100" placeholder="Ej: 17" data-required="true">
+          <div class="msg-container"><span class="error-msg">ingrese correctamente el dato porfa</span><span class="success-msg">(listo)</span></div>
+        </div>
+      </div>
+
+      <div class="question" id="q2">
+        <label class="title">2. ¿Cuánto medís y cuánto pesás actualmente?</label>
+        <div class="row">
+          <div class="input-wrapper">
+            <input type="text" name="estatura" placeholder="Estatura (ej: 1.70 m)" data-required="true">
+            <div class="msg-container"><span class="error-msg">ingrese correctamente el dato porfa</span><span class="success-msg">(listo)</span></div>
+          </div>
+          <div class="input-wrapper">
+            <input type="text" name="peso" placeholder="Peso (ej: 62 kg)" data-required="true">
+            <div class="msg-container"><span class="error-msg">ingrese correctamente el dato porfa</span><span class="success-msg">(listo)</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="question" id="q3">
+        <label class="title">3. ¿Cuál es tu objetivo principal?</label>
+        <div class="hint">Podés elegir varias opciones.</div>
+        <div class="options" data-group="objetivo">
+          <label class="option"><input type="checkbox" name="objetivo" value="Ganar músculo"> Ganar músculo</label>
+          <label class="option"><input type="checkbox" name="objetivo" value="Perder grasa"> Perder grasa</label>
+          <label class="option"><input type="checkbox" name="objetivo" value="Recomposición"> Recomposición</label>
+          <label class="option"><input type="checkbox" name="objetivo" value="Ganar fuerza"> Ganar fuerza</label>
+          <label class="option"><input type="checkbox" name="objetivo" value="Calistenia/habilidades"> Calistenia / habilidades</label>
+          <label class="option"><input type="checkbox" name="objetivo" value="Mejorar físico"> Mejorar mi físico</label>
+          <label class="option"><input type="checkbox" name="objetivo" value="Otro"> Otro</label>
+        </div>
+        <div class="group-error">ingrese correctamente el dato porfa</div>
+      </div>
+
+      <div class="question" id="q4">
+        <label class="title">4. ¿Qué tipo de cuerpo sentís que tenés?</label>
+        <div class="options" data-group="somatotipo">
+          <label class="option"><input type="checkbox" name="somatotipo" value="Ectomorfo"> Ectomorfo</label>
+          <label class="option"><input type="checkbox" name="somatotipo" value="Mesomorfo"> Mesomorfo</label>
+          <label class="option"><input type="checkbox" name="somatotipo" value="Endomorfo"> Endomorfo</label>
+          <label class="option"><input type="checkbox" name="somatotipo" value="No sé"> Ni idea JAJA</label>
+        </div>
+        <div class="group-error">ingrese correctamente el dato porfa</div>
+      </div>
+
+      <div class="question" id="q5">
+        <label class="title">5. ¿Cuánto tiempo llevás entrenando?</label>
+        <div class="input-wrapper">
+          <input type="text" name="experiencia" placeholder="Ej: 8 meses" data-required="true">
+          <div class="msg-container"><span class="error-msg">ingrese correctamente el dato porfa</span><span class="success-msg">(listo)</span></div>
+        </div>
+      </div>
+
+      <div class="question" id="q6">
+        <label class="title">6. ¿Cuántos días a la semana podés entrenar?</label>
+        <div class="input-wrapper">
+          <select name="dias" data-required="true">
+            <option value="">Elegí una opción</option>
+            <option>1–2 días</option><option>3 días</option><option>4 días</option>
+            <option>5 días</option><option>6 días</option><option>7 días</option>
+          </select>
+          <div class="msg-container"><span class="error-msg">ingrese correctamente el dato porfa</span><span class="success-msg">(listo)</span></div>
+        </div>
+      </div>
+
+      <div class="question" id="q7">
+        <label class="title">7. ¿Cuánto tiempo tenés normalmente para entrenar?</label>
+        <div class="input-wrapper">
+          <select name="duracion" data-required="true">
+            <option value="">Elegí una opción</option>
+            <option>30 min o menos</option><option>30–60 min</option>
+            <option>1–1:30 h</option><option>Más de 1:30 h</option>
+          </select>
+          <div class="msg-container"><span class="error-msg">ingrese correctamente el dato porfa</span><span class="success-msg">(listo)</span></div>
+        </div>
+      </div>
+
+      <div class="question" id="q8">
+        <label class="title">8. ¿Dónde entrenás?</label>
+        <div class="options" data-group="lugar">
+          <label class="option"><input type="checkbox" name="lugar" value="Gimnasio"> Gimnasio</label>
+          <label class="option"><input type="checkbox" name="lugar" value="Casa"> Casa</label>
+          <label class="option"><input type="checkbox" name="lugar" value="Parque"> Parque</label>
+          <label class="option"><input type="checkbox" name="lugar" value="Otro"> Otro</label>
+        </div>
+        <div class="group-error">ingrese correctamente el dato porfa</div>
+      </div>
+
+      <div class="question" id="q9">
+        <label class="title">9. ¿Qué implementos tenés?</label>
+        <div class="options" data-group="equipo">
+          <label class="option"><input type="checkbox" name="equipo" value="Barra de dominadas"> Barra de dominadas</label>
+          <label class="option"><input type="checkbox" name="equipo" value="Paralelas"> Barras paralelas</label>
+          <label class="option"><input type="checkbox" name="equipo" value="Mancuernas"> Mancuernas</label>
+          <label class="option"><input type="checkbox" name="equipo" value="Barra"> Barra</label>
+          <label class="option"><input type="checkbox" name="equipo" value="Discos"> Discos</label>
+          <label class="option"><input type="checkbox" name="equipo" value="Bandas"> Bandas elásticas</label>
+          <label class="option"><input type="checkbox" name="equipo" value="Banco"> Banco</label>
+          <label class="option"><input type="checkbox" name="equipo" value="Poleas/máquinas"> Poleas / máquinas</label>
+          <label class="option"><input type="checkbox" name="equipo" value="Lastre"> Lastre</label>
+          <label class="option"><input type="checkbox" name="equipo" value="Ninguno"> Ninguno</label>
+        </div>
+        <div class="group-error">ingrese correctamente el dato porfa</div>
+        <div style="margin-top:10px">
+          <textarea name="otro_equipo" placeholder="¿Tenés algo más? Escribilo acá... (Opcional)"></textarea>
+        </div>
+      </div>
+
+      <div class="question" id="q10">
+        <label class="title">10. Si hacés calistenia, ¿qué podés hacer actualmente?</label>
+        <div class="input-wrapper">
+          <textarea name="calistenia" placeholder="Ej: 12 dominadas, 20 fondos, 3 muscle ups, front lever tuck..." data-required="true"></textarea>
+          <div class="msg-container"><span class="error-msg">ingrese correctamente el dato porfa</span><span class="success-msg">(listo)</span></div>
+        </div>
+      </div>
+
+      <div class="question">
+        <label class="title">11. ¿Tenés alguna lesión, dolor o movimiento que te moleste?</label>
+        <textarea name="lesiones" placeholder="(Opcional) Si no, dejalo vacío."></textarea>
+      </div>
+
+      <div class="question" id="q12">
+        <label class="title">12. ¿Cuántas horas dormís normalmente?</label>
+        <div class="input-wrapper">
+          <input type="text" name="sueno" placeholder="Ej: 7–8 horas" data-required="true">
+          <div class="msg-container"><span class="error-msg">ingrese correctamente el dato porfa</span><span class="success-msg">(listo)</span></div>
+        </div>
+      </div>
+
+      <div class="question" id="q13">
+        <label class="title">13. ¿Cómo considerás tu alimentación actualmente?</label>
+        <div class="input-wrapper">
+          <select name="alimentacion" data-required="true">
+            <option value="">Elegí una opción</option>
+            <option>Mala</option><option>Regular</option><option>Buena</option><option>Muy buena</option>
+          </select>
+          <div class="msg-container"><span class="error-msg">ingrese correctamente el dato porfa</span><span class="success-msg">(listo)</span></div>
+        </div>
+      </div>
+
+      <div class="question" id="q14">
+        <label class="title">14. ¿Qué tan fácil es para vos mantener una alimentación constante?</label>
+        <div class="input-wrapper">
+          <select name="control_comida" data-required="true">
+            <option value="">Elegí una opción</option>
+            <option>Muy difícil</option><option>Difícil</option><option>Normal</option>
+            <option>Fácil</option><option>Muy fácil</option>
+          </select>
+          <div class="msg-container"><span class="error-msg">ingrese correctamente el dato porfa</span><span class="success-msg">(listo)</span></div>
+        </div>
+      </div>
+
+      <div class="question">
+        <label class="title">15. ¿Tenés alguna limitación con la comida?</label>
+        <textarea name="limitaciones_comida" placeholder="(Opcional) Presupuesto, cosas que no te gustan, etc."></textarea>
+      </div>
+
+      <div class="question" id="q16">
+        <label class="title">16. ¿Qué tan disciplinado sos entrenando?</label>
+        <div class="scale" data-group="disciplina">
+          <label>1<input type="radio" name="disciplina" value="1"></label><label>2<input type="radio" name="disciplina" value="2"></label>
+          <label>3<input type="radio" name="disciplina" value="3"></label><label>4<input type="radio" name="disciplina" value="4"></label>
+          <label>5<input type="radio" name="disciplina" value="5"></label><label>6<input type="radio" name="disciplina" value="6"></label>
+          <label>7<input type="radio" name="disciplina" value="7"></label><label>8<input type="radio" name="disciplina" value="8"></label>
+          <label>9<input type="radio" name="disciplina" value="9"></label><label>10<input type="radio" name="disciplina" value="10"></label>
+        </div>
+        <div class="group-error" style="text-align:center;">ingrese correctamente el dato porfa</div>
+      </div>
+
+      <div class="question" id="q17">
+        <label class="title">17. ¿Qué parte de tu físico querés mejorar más?</label>
+        <div class="input-wrapper">
+          <input type="text" name="prioridad_fisica" placeholder="Ej: espalda y hombros" data-required="true">
+          <div class="msg-container"><span class="error-msg">ingrese correctamente el dato porfa</span><span class="success-msg">(listo)</span></div>
+        </div>
+      </div>
+
+      <div class="question" id="q18">
+        <label class="title">18. ¿Hay algún ejercicio que te guste mucho?</label>
+        <div class="input-wrapper">
+          <input type="text" name="ejercicio_gusta" placeholder="Ej: dominadas lastradas" data-required="true">
+          <div class="msg-container"><span class="error-msg">ingrese correctamente el dato porfa</span><span class="success-msg">(listo)</span></div>
+        </div>
+      </div>
+
+      <div class="question">
+        <label class="title">19. ¿Hay algún ejercicio que no te guste o que no puedas hacer?</label>
+        <input type="text" name="ejercicio_no_gusta" placeholder="(Opcional) Ej: sentadilla por falta de equipo">
+      </div>
+
+      <div class="question" id="q20">
+        <label class="title">20. ¿Qué sentís que más te está frenando?</label>
+        <div class="input-wrapper">
+          <textarea name="obstaculo" placeholder="Falta de tiempo, disciplina, no sé cómo progresar..." data-required="true"></textarea>
+          <div class="msg-container"><span class="error-msg">ingrese correctamente el dato porfa</span><span class="success-msg">(listo)</span></div>
+        </div>
+      </div>
+
+      <div class="question" id="q21">
+        <label class="title">21. ¿Cuál es tu meta de acá a 3–6 meses?</label>
+        <div class="input-wrapper">
+          <textarea name="meta" placeholder="Contame qué querés conseguir de verdad..." data-required="true"></textarea>
+          <div class="msg-container"><span class="error-msg">ingrese correctamente el dato porfa</span><span class="success-msg">(listo)</span></div>
+        </div>
+      </div>
+
+      <div class="question">
+        <label class="title">22. ¿Hay algo más que debería saber para ayudarte mejor?</label>
+        <textarea name="extra" placeholder="(Opcional) Cualquier detalle que creás importante..."></textarea>
+      </div>
+
+      <button type="submit" class="primary-btn" id="btn-submit">ESTOY LISTO</button>
+    </form>
+  </div>
+  
+  <!-- RESULT PAGE (Simulated new page) -->
+  <div id="page-result">
+    <div class="result-card">
+      <h2>¡Formulario Listo! ✅</h2>
+      <p style="color:#bdbdbd; margin-bottom: 20px;">Tus respuestas están completas. Elige qué hacer con ellas:</p>
+      
+      <div class="action-btns">
+        <button type="button" id="btn-download">📥 Descargar (TXT)</button>
+        <button type="button" id="btn-copy">📋 Copiar Todo</button>
+        <button type="button" id="btn-whatsapp">📲 Enviar a WhatsApp</button>
+      </div>
+
+      <div id="answers-preview"></div>
+      
+      <button class="back-btn" id="btn-back">← Volver al formulario para editar</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// VALIDACIÓN EN TIEMPO REAL
+function validateSingleInput(input) {
+  let valid = false;
+  if(input.type === 'number') {
+    valid = input.value.trim() !== '' && input.value >= 10 && input.value <= 100;
+  } else {
+    valid = input.value.trim() !== '';
+  }
+  
+  const container = input.nextElementSibling;
+  if(!valid) {
+    input.classList.remove('valid');
+    input.classList.add('invalid');
+    if(container && container.classList.contains('msg-container')) {
+      container.classList.remove('show-success');
+      container.classList.add('show-error');
+    }
+    return false;
+  } else {
+    input.classList.remove('invalid');
+    input.classList.add('valid');
+    if(container && container.classList.contains('msg-container')) {
+      container.classList.remove('show-error');
+      container.classList.add('show-success');
+    }
+    return true;
+  }
+}
+
+// Event listeners para validación mientras escriben
+document.querySelectorAll('input[data-required="true"], select[data-required="true"], textarea[data-required="true"]').forEach(input => {
+  input.addEventListener('input', () => validateSingleInput(input));
+  input.addEventListener('blur', () => validateSingleInput(input));
+});
+
+// Quitar alertas de error de grupos al hacer clic
+document.querySelectorAll('.options input, .scale input').forEach(input => {
+  input.addEventListener('change', function() {
+    const parent = this.closest('.options') || this.closest('.scale');
+    const errorMsg = parent.nextElementSibling;
+    if(errorMsg && errorMsg.classList.contains('group-error')){
+      errorMsg.style.display = 'none';
+    }
+  });
+});
+
+let textOutput = "";
+
+document.getElementById("form").addEventListener("submit", function(e){
+  e.preventDefault();
+  
+  let isValid = true;
+  let firstInvalidElement = null;
+
+  // Validar inputs de texto/número/select
+  document.querySelectorAll('input[data-required="true"], select[data-required="true"], textarea[data-required="true"]').forEach(input => {
+    if(!validateSingleInput(input)) {
+      isValid = false;
+      if(!firstInvalidElement) firstInvalidElement = input;
+    }
+  });
+
+  // Validar grupos de checkbox y radio (Objetivo, somatotipo, lugar, equipo, disciplina)
+  const groups = ['objetivo', 'somatotipo', 'lugar', 'equipo', 'disciplina'];
+  groups.forEach(groupName => {
+    const checked = document.querySelectorAll(`input[name="${groupName}"]:checked`);
+    if(checked.length === 0) {
+      isValid = false;
+      const groupContainer = document.querySelector(`[data-group="${groupName}"]`);
+      if(groupContainer) {
+        groupContainer.nextElementSibling.style.display = 'block'; // Mostrar mensaje de error
+        if(!firstInvalidElement) firstInvalidElement = groupContainer;
+      }
+    }
+  });
+
+  // Si hay error, scrollear al primer error y detener
+  if(!isValid) {
+    firstInvalidElement.scrollIntoView({behavior: "smooth", block: "center"});
+    if(firstInvalidElement.focus) firstInvalidElement.focus();
+    return;
+  }
+  
+  // SI TODO ES VÁLIDO: Construir el texto
+  textOutput = "Respuestas Asesoría:\n\n";
+  
+  document.querySelectorAll('.question').forEach((q, index) => {
+    let questionNumber = index + 1;
+    let answers = [];
+    
+    let textInputs = q.querySelectorAll('input[type="text"], input[type="number"], textarea, select');
+    textInputs.forEach(el => {
+      if(el.value.trim() !== '') {
+        answers.push(el.value.trim());
+      }
+    });
+    
+    let checked = q.querySelectorAll('input[type="radio"]:checked, input[type="checkbox"]:checked');
+    checked.forEach(el => {
+        answers.push(el.value);
+    });
+    
+    let finalAnswer = answers.length > 0 ? answers.join(', ') : '(Sin respuesta)';
+    textOutput += `${questionNumber}) Respuesta: ${finalAnswer}\n`;
+  });
+
+  // Mostrar los datos en la "Nueva página"
+  document.getElementById("answers-preview").textContent = textOutput;
+  
+  // Transición de página (Ocultar form, mostrar resultados)
+  document.getElementById("page-form").style.display = "none";
+  document.getElementById("page-result").style.display = "block";
+  window.scrollTo({top: 0, behavior: 'smooth'});
+});
+
+// Botón: Volver al formulario
+document.getElementById("btn-back").addEventListener("click", function() {
+  document.getElementById("page-result").style.display = "none";
+  document.getElementById("page-form").style.display = "block";
+});
+
+// Botón: Descargar en archivo .txt
+document.getElementById("btn-download").addEventListener("click", function() {
+  const blob = new Blob([textOutput], { type: 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'Mis_Respuestas_Asesoria.txt';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+});
+
+// Botón: Copiar al portapapeles
+document.getElementById("btn-copy").addEventListener("click", function() {
+  navigator.clipboard.writeText(textOutput).then(() => {
+    const originalText = this.innerText;
+    this.innerText = "✅ ¡Copiado!";
+    setTimeout(() => { this.innerText = originalText; }, 2000);
+  }).catch(err => {
+    alert("Error al copiar las respuestas: " + err);
+  });
+});
+
+// Botón: Enviar por WhatsApp
+document.getElementById("btn-whatsapp").addEventListener("click", function() {
+  const encodedText = encodeURIComponent(textOutput);
+  window.open(`https://api.whatsapp.com/send?text=${encodedText}`, '_blank');
+});
+</script>
+</body>
+</html>
